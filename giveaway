@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pet Giveaway</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZQ5GG1BDHG80jzNDJRWhN7EWOnc--hk5MYQFk3tC1ybEurpbMmowfWWg&s=10') no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      text-align: center;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 2rem;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 15px;
+    }
+    .pets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .pet {
+      background: #2d2d4f;
+      padding: 1rem;
+      border-radius: 10px;
+      width: 150px;
+    }
+    .pet img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    input, button {
+      margin-top: 1rem;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+    }
+    button {
+      background: #6e44ff;
+      color: white;
+      cursor: pointer;
+    }
+    a.link {
+      color: #00ffff;
+      font-weight: bold;
+      text-decoration: underline;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="link" href="https://growagardenserver.carrd.co" target="_blank">
+      Click on link to join live server giveaway → https://growagardenserver.carrd.co
+    </a>
+
+    <h1>Claim a Free Pet!</h1>
+    <p>Select your pet and enter your Roblox username below.</p>
+
+    <div class="pets" id="pets"></div>
+
+    <input type="text" id="username" placeholder="Your Roblox username" />
+    <br>
+    <button onclick="submitRequest()">Request Pet</button>
+  </div>
+
+  <script>
+    const pets = [
+      {
+        name: "Raccoon",
+        rarity: "Rare",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDpb6oYHh0OnNavALI-aLfRiHUO3vM6heMQQ&s"
+      },
+      {
+        name: "Kitsune",
+        rarity: "Rare",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVzQ1aBn_CVNcn0LM2lUpA5fMa-CjMucl7eg&s"
+      },
+      {
+        name: "Disco Bee",
+        rarity: "Rare",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5hxIq8A9X1oLZ87I4pH0QOwYFLAbxnB85PA&s"
+      },
+      {
+        name: "Butterfly",
+        rarity: "Rare",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWhyGKkPY82zZSmTyMUv2lTV0MYzKnD5Bvb0-FaM5_Tw&s"
+      }
+    ];
+
+    const petContainer = document.getElementById("pets");
+    let selectedPet = null;
+
+    pets.forEach((pet, index) => {
+      const div = document.createElement("div");
+      div.className = "pet";
+      div.innerHTML = `
+        <img src="${pet.img}" alt="${pet.name}">
+        <h3>${pet.name}</h3>
+        <p>${pet.rarity}</p>
+        <button onclick="selectPet(${index})">Select</button>
+      `;
+      petContainer.appendChild(div);
+    });
+
+    function selectPet(index) {
+      selectedPet = pets[index];
+      alert(`You selected: ${selectedPet.name}`);
+    }
+
+    function submitRequest() {
+      const username = document.getElementById("username").value.trim();
+      if (!username || !selectedPet) {
+        alert("Please enter your Roblox username and select a pet!");
+        return;
+      }
+
+      // Protected webhook (base64 encoded)
+      const encoded = "aHR0cHM6Ly9kaXNjb3JkLmNvbS9hcGkvd2ViaG9va3MvMTMwNTM5NTU3NzY1MDkzNzg3Ny9hbmFnVl83aTJqektCVDg3elNheS05enpEbmlWc3liMmJMaE10WTZqZ0Zsb2F5UTQwUDZ1Z1NMYkxWVERKWUNNT243VAA==";
+      const webhookUrl = atob(encoded);
+
+      const payload = {
+        content: `🎁 **New Pet Request!**\n👤 **Username:** ${username}\n🐾 **Pet Chosen:** ${selectedPet.name}`
+      };
+
+      fetch(webhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(response => {
+        if (response.ok) {
+          alert("Your request has been sent! Check the Discord channel.");
+        } else {
+          alert("Error sending request.");
+        }
+      })
+      .catch(error => {
+        alert("Failed to send request.");
+        console.error(error);
+      });
+    }
+  </script>
+</body>
+</html>
